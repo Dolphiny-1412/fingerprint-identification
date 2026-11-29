@@ -37,6 +37,15 @@ from core.minutiae_detector import detect_minutiae
 from core.fingerprint_matcher import match_minutiae, seed_database
 from core.ai_assistant import agent_generate
 
+
+class _DemoUpload(io.BytesIO):
+    """In-memory stand-in for an UploadedFile when loading the bundled demo sample."""
+
+    def __init__(self, data: bytes, name: str, mime: str):
+        super().__init__(data)
+        self.name = name
+        self.type = mime
+
 # ----- Configuration -----
 st.set_page_config(
     page_title="Fingerprint Analysis System",
@@ -731,7 +740,25 @@ def main():
                     help="For best results, use high-resolution scans (min 300 DPI)",
                     key="file_upload"
                 )
-                
+
+                if st.button("⚡ Try a demo fingerprint", use_container_width=True,
+                             help="Loads a bundled sample fingerprint so you can try the analysis without your own image"):
+                    st.session_state.demo_sample_requested = True
+                if uploaded_file is not None:
+                    st.session_state.demo_sample_requested = False
+
+                if uploaded_file is None and st.session_state.get("demo_sample_requested"):
+                    sample_path = os.path.join(
+                        os.path.dirname(src_dir), "assets", "samples", "101_1.tif"
+                    )
+                    try:
+                        with open(sample_path, "rb") as fh:
+                            uploaded_file = _DemoUpload(fh.read(), "101_1.tif", "image/tiff")
+                        st.caption("Bundled sample fingerprint included with the project.")
+                    except OSError:
+                        st.warning("Demo sample is not bundled in this deployment.")
+                        st.session_state.demo_sample_requested = False
+
                 if uploaded_file is not None:
                     # Show preview and file info
                     image = Image.open(uploaded_file)
@@ -954,6 +981,7 @@ def main():
                     st.session_state.uploaded_file_path = None
                     st.session_state.uploaded_file = None
                     st.session_state.analysis_results = {}
+                    st.session_state.demo_sample_requested = False
                     st.rerun()
     
     # Footer with version info
