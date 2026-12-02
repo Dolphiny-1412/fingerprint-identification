@@ -68,14 +68,14 @@ def inject_modern_theme():
     /* Design Tokens - Single source of truth */
     :root {
         /* Color palette */
-        --color-primary: #DC143C;
-        --color-primary-dark: #8B0000;
-        --color-primary-light: #FF6B6B;
-        --color-background: #0F0F0F;
-        --color-surface: #1A1A1A;
-        --color-surface-light: #242424;
+        --color-primary: #0EA5E9;
+        --color-primary-dark: #0284C7;
+        --color-primary-light: #38BDF8;
+        --color-background: #0F172A;
+        --color-surface: #1E293B;
+        --color-surface-light: #273449;
         --color-text: #FFFFFF;
-        --color-text-muted: #B8B8B8;
+        --color-text-muted: #94A3B8;
         --color-success: #00C851;
         --color-warning: #FFB300;
         --color-danger: #FF4444;
@@ -120,7 +120,7 @@ def inject_modern_theme():
     
     /* Global styles using tokens */
     .stApp {
-        background: linear-gradient(135deg, var(--color-background) 0%, #1a0000 100%);
+        background: linear-gradient(135deg, var(--color-background) 0%, #111c33 100%);
         color: var(--color-text);
     }
     
@@ -176,7 +176,7 @@ def inject_modern_theme():
     
     .metric-card:hover {
         border-color: var(--color-primary);
-        box-shadow: 0 0 20px rgba(220,20,60,0.2);
+        box-shadow: 0 0 20px rgba(14,165,233,0.2);
     }
     
     .metric-value {
@@ -204,7 +204,7 @@ def inject_modern_theme():
     }
     
     .progress-step.active {
-        background: rgba(220,20,60,0.1);
+        background: rgba(14,165,233,0.1);
         border-left: 3px solid var(--color-primary);
     }
     
@@ -257,7 +257,7 @@ def inject_modern_theme():
     /* File uploader */
     .stFileUploader {
         background: var(--color-surface);
-        border: 2px dashed rgba(220,20,60,0.3);
+        border: 2px dashed rgba(14,165,233,0.3);
         border-radius: var(--radius-lg);
         padding: var(--spacing-xl);
         transition: all var(--transition-base);
@@ -265,7 +265,7 @@ def inject_modern_theme():
     
     .stFileUploader:hover {
         border-color: var(--color-primary);
-        background: rgba(220,20,60,0.05);
+        background: rgba(14,165,233,0.05);
     }
     
     /* Accessibility improvements */
@@ -289,7 +289,7 @@ def inject_modern_theme():
     
     /* AI Assistant response styling */
     .ai-response {
-        background: rgba(220, 20, 60, 0.05);
+        background: rgba(14,165,233,0.05);
         border-left: 4px solid var(--color-primary);
         padding: 1rem;
         margin: 1rem 0;
@@ -706,7 +706,7 @@ def main():
     
     # Header with gradient text effect and responsive design
     st.markdown("""
-    <h1 style="background: linear-gradient(90deg, #DC143C, #FF6B6B); 
+    <h1 style="background: linear-gradient(90deg, #38BDF8, #0EA5E9); 
                -webkit-background-clip: text; 
                -webkit-text-fill-color: transparent;
                text-align: center;
