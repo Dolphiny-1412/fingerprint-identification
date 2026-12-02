@@ -34,7 +34,7 @@ if src_dir not in sys.path:
 # Import our modules
 from core.classifier import classify_fingerprint
 from core.minutiae_detector import detect_minutiae
-from core.fingerprint_matcher import match_minutiae, seed_database
+from core.fingerprint_matcher import match_minutiae, seed_database, get_matcher
 from core.ai_assistant import agent_generate
 
 
@@ -806,26 +806,31 @@ def main():
                     st.session_state.analysis_results['classification'] = classification_result
                     save_analysis_log(classification_result, "classification", st.session_state.uploaded_file_path)
                 
-                # Results in modern cards
-                st.success("✅ Classification Complete!")
-                
-                # Primary result
-                pattern = classification_result.get('label', 'Unknown')
-                confidence = classification_result.get('confidence', 0)
-                
-                st.markdown(f"""
-                <div class="metric-card">
-                    <div class="metric-label">Pattern Type</div>
-                    <div class="metric-value">{pattern}</div>
-                    <div style="color: var(--color-text-muted);">Confidence: {confidence:.1%}</div>
-                </div>
-                """, unsafe_allow_html=True)
-                
-                # Probability distribution
-                if 'probabilities' in classification_result:
-                    st.markdown("#### Probability Distribution")
-                    for pattern_type, prob in classification_result['probabilities'].items():
-                        st.progress(prob, text=f"{pattern_type}: {prob:.1%}")
+                if classification_result.get('error') or classification_result.get('label') == 'Unknown':
+                    # Be plain about it: no trained pattern model ships with the hosted demo
+                    st.warning(
+                        "The Loop / Whorl / Arch pattern classifier is not included in this hosted demo, "
+                        "so no pattern type is shown. Minutiae extraction and matching in the next steps "
+                        "do not depend on it."
+                    )
+                else:
+                    st.success("✅ Classification Complete!")
+
+                    pattern = classification_result.get('label', 'Unknown')
+                    confidence = classification_result.get('confidence', 0)
+
+                    st.markdown(f"""
+                    <div class="metric-card">
+                        <div class="metric-label">Pattern Type</div>
+                        <div class="metric-value">{pattern}</div>
+                        <div style="color: var(--color-text-muted);">Confidence: {confidence:.1%}</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+                    if 'probabilities' in classification_result:
+                        st.markdown("#### Probability Distribution")
+                        for pattern_type, prob in classification_result['probabilities'].items():
+                            st.progress(prob, text=f"{pattern_type}: {prob:.1%}")
             
             # Navigation with better layout
             st.divider()
@@ -917,11 +922,20 @@ def main():
         
         if st.session_state.uploaded_file_path and os.path.exists(st.session_state.uploaded_file_path):
             # Matching process
-            with st.spinner("🔐 Verifying identity..."):
-                minutiae_data = st.session_state.analysis_results.get('minutiae', {})
-                match_result = match_minutiae(minutiae_data)
-                st.session_state.analysis_results['matching'] = match_result
-                save_analysis_log(match_result, "matching", st.session_state.uploaded_file_path)
+            # Run the match once per uploaded file. Re-running on every click made the score
+            # change (the first run enrolls the print, the next run matched it against itself).
+            _match_key = (st.session_state.uploaded_file_path, os.path.getmtime(st.session_state.uploaded_file_path))
+            if st.session_state.get('_match_cache_key') != _match_key:
+                with st.spinner("🔐 Verifying identity..."):
+                    minutiae_data = st.session_state.analysis_results.get('minutiae', {})
+                    _db_before = len(get_matcher().database)
+                    match_result = match_minutiae(minutiae_data)
+                    st.session_state['_match_new_user'] = len(get_matcher().database) > _db_before
+                    st.session_state['_match_cache'] = match_result
+                    st.session_state['_match_cache_key'] = _match_key
+                    st.session_state.analysis_results['matching'] = match_result
+                    save_analysis_log(match_result, "matching", st.session_state.uploaded_file_path)
+            match_result = st.session_state['_match_cache']
             
             # Modern result display with visual feedback
             match_score = match_result.get('match_score', 0)
@@ -954,6 +968,12 @@ def main():
             with col3:
                 create_metric_card("Security", "Clear" if not spoof_flag else "Alert")
             
+            if st.session_state.get('_match_new_user'):
+                st.info(
+                    "Demo note: the demo database starts empty, so this print was enrolled as a new user "
+                    "and shown with a fixed 80% score. That is not a real identification result."
+                )
+
             # Decision reasoning
             if 'reason' in match_result:
                 with st.expander("View Decision Details"):
@@ -982,6 +1002,7 @@ def main():
                     st.session_state.uploaded_file = None
                     st.session_state.analysis_results = {}
                     st.session_state.demo_sample_requested = False
+                    st.session_state.pop('_match_cache_key', None)
                     st.rerun()
     
     # Footer with version info
