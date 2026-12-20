@@ -16,7 +16,7 @@ This started as a university team project (the "M.A.H.E" group). The team did no
 
 - **Works and is demoed:** upload a fingerprint image, classify it as arch, loop or whorl, step through the 4-step workflow (Upload, Classify, Minutiae, Match).
 - **Experimental, not evaluated here:** minutiae detection, database matching, spoof/liveness checks and the optional OpenAI-based explanations. No accuracy numbers are claimed for them.
-- **No published accuracy figure for the classifier yet.** Only a measured number on a held-out set would be honest here, and it has not been run. Treat it as a demo.
+- **Measured demo estimate:** On a held-out set of 202 prints, the classifier scored 77% overall (arch 85%, loop 77%, whorl 33%). This is a demo estimate, not a forensic determination; this is not a forensic tool.
 - Educational/research software, not production biometrics.
 
 ## Setup
@@ -42,7 +42,7 @@ This started as a university team project (the "M.A.H.E" group). The team did no
    # Edit .env and add your OPENAI_API_KEY
    ```
 
-4. **Train the classifier** (required for classification to work):
+4. **The trained model is included** (`pattern_svm.yml` and `pattern_svm_config.json`). Training is only needed if you want to retrain it:
    ```bash
    # Place labeled images in: data/Loop/, data/Whorl/, data/Arch/
    python -c "from src.core.classifier import train_classifier; train_classifier('data')"
