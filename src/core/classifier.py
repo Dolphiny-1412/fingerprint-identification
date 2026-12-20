@@ -572,14 +572,30 @@ def get_classifier() -> FingerprintClassifier:
 
 def classify_fingerprint(image_path: str) -> Dict:
     """
-    Main function to classify a fingerprint image
-    
+    Main function to classify a fingerprint image.
+
+    Uses the pattern model that ships with the app (HOG + RBF-SVM, see
+    core/pattern_svm.py) and falls back to a locally trained classifier when
+    that model is not available.
+
     Args:
         image_path: Path to fingerprint image
-        
+
     Returns:
         Classification result dictionary
     """
+    try:
+        try:
+            from core.pattern_svm import get_pattern_classifier
+        except ImportError:
+            from .pattern_svm import get_pattern_classifier
+        pattern_model = get_pattern_classifier()
+        if pattern_model.available:
+            result = pattern_model.classify(image_path)
+            if not result.get("error"):
+                return result
+    except Exception:
+        pass
     classifier = get_classifier()
     return classifier.classify_fingerprint(image_path)
 
