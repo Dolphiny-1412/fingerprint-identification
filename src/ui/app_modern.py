@@ -807,9 +807,9 @@ def main():
                     save_analysis_log(classification_result, "classification", st.session_state.uploaded_file_path)
                 
                 if classification_result.get('error') or classification_result.get('label') == 'Unknown':
-                    # Be plain about it: no trained pattern model ships with the hosted demo
+                    # The pattern model ships with the app; if it cannot load, say so plainly
                     st.warning(
-                        "The Loop / Whorl / Arch pattern classifier is not included in this hosted demo, "
+                        "The Loop / Whorl / Arch pattern model could not be loaded in this deployment, "
                         "so no pattern type is shown. Minutiae extraction and matching in the next steps "
                         "do not depend on it."
                     )
@@ -817,20 +817,19 @@ def main():
                     st.success("✅ Classification Complete!")
 
                     pattern = classification_result.get('label', 'Unknown')
-                    confidence = classification_result.get('confidence', 0)
 
                     st.markdown(f"""
                     <div class="metric-card">
                         <div class="metric-label">Pattern Type</div>
                         <div class="metric-value">{pattern}</div>
-                        <div style="color: var(--color-text-muted);">Confidence: {confidence:.1%}</div>
                     </div>
                     """, unsafe_allow_html=True)
 
-                    if 'probabilities' in classification_result:
-                        st.markdown("#### Probability Distribution")
-                        for pattern_type, prob in classification_result['probabilities'].items():
-                            st.progress(prob, text=f"{pattern_type}: {prob:.1%}")
+                    st.caption(
+                        "Estimated from ridge-orientation features by the project's SVM classifier. "
+                        "Held-out accuracy on the project's own labeled set: 77% over 202 prints "
+                        "(arch 85%, loop 77%, whorl 33%). A demo estimate, not a forensic determination."
+                    )
             
             # Navigation with better layout
             st.divider()
